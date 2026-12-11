@@ -1,0 +1,2 @@
+# Lootora
+Script Blox Fruit
