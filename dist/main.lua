@@ -2343,10 +2343,18 @@ end
 local function makeGroup(tab, name)
 local container = tab
 local okS, sec = pcall(function()
-return tab:Section({ Title = name, Opened = false })
+return tab:Section({ Title = name, Opened = true })
 end)
 if okS and type(sec) == "table" and type(sec.Toggle) == "function" then
 container = sec
+-- Mở sẵn toàn bộ nhóm: không cần bấm mới xổ ra
+task.delay(0.2, function()
+pcall(function()
+if sec.Opened == false and type(sec.Open) == "function" then
+sec:Open()
+end
+end)
+end)
 end
 
 local group = {}
@@ -2511,6 +2519,19 @@ end
 return group
 end
 
+local function uiWindowSize()
+local vpW, vpH = 1280, 720
+pcall(function()
+local cam = workspace.CurrentCamera
+if cam and cam.ViewportSize then
+vpW, vpH = cam.ViewportSize.X, cam.ViewportSize.Y
+end
+end)
+local w = math.clamp(math.floor(vpW * 0.94), 760, 1120)
+local h = math.clamp(math.floor(vpH * 0.90), 470, 800)
+return UDim2.fromOffset(w, h)
+end
+
 function lib:CreateWindow(cfg)
 cfg = cfg or {}
 local window
@@ -2520,7 +2541,7 @@ Title = HUB_NAME,
 Icon = OPEN_IMAGE,
 Author = "Blox Fruits  •  by leakD",
 Folder = "leakD_Banana_BloxFruit",
-Size = UDim2.fromOffset(620, 460),
+Size = uiWindowSize(),
 Theme = "Banana",
 Transparent = true,
 Resizable = true,
@@ -2534,6 +2555,7 @@ window = WindUI:CreateWindow({
 Title = HUB_NAME,
 Icon = OPEN_IMAGE,
 Folder = "leakD_Banana_BloxFruit",
+Size = uiWindowSize(),
 Theme = "Dark",
 })
 end
